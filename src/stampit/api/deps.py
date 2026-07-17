@@ -17,6 +17,7 @@ from stampit.entities import User, UserRole, UserStatus
 from stampit.features.admin.service import AdminService
 from stampit.features.auth.service import AuthService
 from stampit.features.friendships.service import FriendshipsService
+from stampit.features.stamps.service import StampsService
 from stampit.features.users.service import UsersService
 from stampit.features.waitlist.service import WaitlistService
 from stampit.services.config import Settings, get_settings
@@ -122,6 +123,16 @@ def get_friendships_service(
     return FriendshipsService(friendships, users)
 
 
+def get_stamps_service(
+    stamps: StampRepoDep,
+    users: UserRepoDep,
+    friendships: FriendshipRepoDep,
+    storage: StorageDep,
+    settings: SettingsDep,
+) -> StampsService:
+    return StampsService(stamps, users, friendships, storage, settings)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 WaitlistServiceDep = Annotated[WaitlistService, Depends(get_waitlist_service)]
 AdminServiceDep = Annotated[AdminService, Depends(get_admin_service)]
@@ -129,6 +140,7 @@ UsersServiceDep = Annotated[UsersService, Depends(get_users_service)]
 FriendshipsServiceDep = Annotated[
     FriendshipsService, Depends(get_friendships_service)
 ]
+StampsServiceDep = Annotated[StampsService, Depends(get_stamps_service)]
 
 
 # ── authenticated user + gates ───────────────────────────────────────────

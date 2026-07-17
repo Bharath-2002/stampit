@@ -9,7 +9,7 @@ import os
 os.environ.setdefault(
     "DATABASE_URL", "postgresql+asyncpg://bharaths@localhost:5432/stampit_test"
 )
-os.environ.setdefault("JWT_SECRET", "test-secret")
+os.environ.setdefault("JWT_SECRET", "test-secret-key-that-is-long-enough-32b+")
 os.environ.setdefault("ADMIN_EMAILS", "admin@example.com")
 os.environ.setdefault("EMAIL_BACKEND", "log")
 os.environ.setdefault("GOOGLE_CLIENT_ID", "test-client-id")
