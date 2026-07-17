@@ -45,6 +45,12 @@ class UserRepository:
         await self.session.flush()
         return user
 
+    async def get_many(self, user_ids: list[uuid.UUID]) -> list[User]:
+        if not user_ids:
+            return []
+        res = await self.session.execute(select(User).where(User.id.in_(user_ids)))
+        return list(res.scalars().all())
+
     async def list_by_status(self, status: UserStatus) -> list[User]:
         res = await self.session.execute(
             select(User).where(User.status == status).order_by(User.waitlisted_at.asc())

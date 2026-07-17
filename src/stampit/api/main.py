@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from stampit.api.errors import register_error_handlers
-from stampit.api.routers import admin, auth, users, waitlist
+from stampit.api.routers import admin, auth, friendships, users, waitlist
 from stampit.services.config import get_settings
 
 
@@ -26,6 +26,7 @@ def create_app() -> FastAPI:
     app.include_router(waitlist.router)
     app.include_router(admin.router)
     app.include_router(users.router)
+    app.include_router(friendships.router)
 
     @app.get("/health", tags=["meta"])
     async def health() -> dict[str, str]:
