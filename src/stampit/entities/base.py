@@ -5,7 +5,8 @@ from datetime import datetime
 from enum import Enum
 from typing import Annotated
 
-from sqlalchemy import DateTime, Enum as SAEnum, Uuid, func
+from sqlalchemy import DateTime, Uuid, func
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 

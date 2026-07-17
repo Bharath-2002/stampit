@@ -3,12 +3,12 @@
 import enum
 
 
-class UserRole(str, enum.Enum):
+class UserRole(enum.StrEnum):
     admin = "admin"
     user = "user"
 
 
-class UserStatus(str, enum.Enum):
+class UserStatus(enum.StrEnum):
     """Account lifecycle. Gates what a user is allowed to do."""
 
     new = "new"                # logged in via Google, nothing else yet
@@ -17,19 +17,19 @@ class UserStatus(str, enum.Enum):
     active = "active"          # profile complete; full app access
 
 
-class FriendshipStatus(str, enum.Enum):
+class FriendshipStatus(enum.StrEnum):
     pending = "pending"
     accepted = "accepted"
     declined = "declined"
 
 
-class StampVisibility(str, enum.Enum):
+class StampVisibility(enum.StrEnum):
     private = "private"
     friends = "friends"
     link = "link"
 
 
-class ReactionType(str, enum.Enum):
+class ReactionType(enum.StrEnum):
     like = "like"
     love = "love"
     wow = "wow"
