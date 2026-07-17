@@ -1,12 +1,18 @@
 """Stamp schemas."""
 
+from __future__ import annotations
+
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, Field
 
 from stampit.entities import StampVisibility
 from stampit.features.common.schemas import ApiModel, UserPublic
+
+if TYPE_CHECKING:
+    from stampit.entities import Stamp, User
 
 
 class Postmark(BaseModel):
@@ -38,3 +44,20 @@ class StampOut(ApiModel):
     lng: float | None = None
     weather: str | None = None
     created_at: datetime
+
+    @classmethod
+    def from_entity(cls, stamp: Stamp, owner: User) -> StampOut:
+        return cls(
+            id=stamp.id,
+            owner=UserPublic.model_validate(owner),
+            image_url=stamp.image_url,
+            thumbnail_url=stamp.thumbnail_url,
+            definition=stamp.definition,
+            description=stamp.description,
+            visibility=stamp.visibility,
+            place=stamp.place,
+            lat=stamp.lat,
+            lng=stamp.lng,
+            weather=stamp.weather,
+            created_at=stamp.created_at,
+        )

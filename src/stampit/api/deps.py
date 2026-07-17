@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from stampit.entities import User, UserRole, UserStatus
 from stampit.features.admin.service import AdminService
 from stampit.features.auth.service import AuthService
+from stampit.features.collections.service import CollectionsService
 from stampit.features.friendships.service import FriendshipsService
 from stampit.features.stamps.service import StampsService
 from stampit.features.users.service import UsersService
@@ -26,6 +27,7 @@ from stampit.services.email import EmailSender, build_email_sender
 from stampit.services.errors import ForbiddenError, UnauthorizedError
 from stampit.services.google_oauth import GoogleOAuthService
 from stampit.services.repositories import (
+    CollectionRepository,
     FriendshipRepository,
     StampRepository,
     UserRepository,
@@ -65,9 +67,14 @@ def get_stamp_repo(session: SessionDep) -> StampRepository:
     return StampRepository(session)
 
 
+def get_collection_repo(session: SessionDep) -> CollectionRepository:
+    return CollectionRepository(session)
+
+
 UserRepoDep = Annotated[UserRepository, Depends(get_user_repo)]
 FriendshipRepoDep = Annotated[FriendshipRepository, Depends(get_friendship_repo)]
 StampRepoDep = Annotated[StampRepository, Depends(get_stamp_repo)]
+CollectionRepoDep = Annotated[CollectionRepository, Depends(get_collection_repo)]
 
 
 # ── infrastructure services ──────────────────────────────────────────────
@@ -133,6 +140,15 @@ def get_stamps_service(
     return StampsService(stamps, users, friendships, storage, settings)
 
 
+def get_collections_service(
+    collections: CollectionRepoDep,
+    stamps: StampRepoDep,
+    friendships: FriendshipRepoDep,
+    users: UserRepoDep,
+) -> CollectionsService:
+    return CollectionsService(collections, stamps, friendships, users)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 WaitlistServiceDep = Annotated[WaitlistService, Depends(get_waitlist_service)]
 AdminServiceDep = Annotated[AdminService, Depends(get_admin_service)]
@@ -141,6 +157,9 @@ FriendshipsServiceDep = Annotated[
     FriendshipsService, Depends(get_friendships_service)
 ]
 StampsServiceDep = Annotated[StampsService, Depends(get_stamps_service)]
+CollectionsServiceDep = Annotated[
+    CollectionsService, Depends(get_collections_service)
+]
 
 
 # ── authenticated user + gates ───────────────────────────────────────────
