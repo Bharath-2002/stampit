@@ -2,7 +2,7 @@
 
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from stampit.entities import Stamp
@@ -34,6 +34,14 @@ class StampRepository:
             .offset(offset)
         )
         return list(res.scalars().all())
+
+    async def count_by_owner(self, owner_id: uuid.UUID) -> int:
+        res = await self.session.execute(
+            select(func.count())
+            .select_from(Stamp)
+            .where(Stamp.owner_id == owner_id, Stamp.deleted_at.is_(None))
+        )
+        return int(res.scalar_one())
 
     async def get_many(self, stamp_ids: list[uuid.UUID]) -> list[Stamp]:
         if not stamp_ids:

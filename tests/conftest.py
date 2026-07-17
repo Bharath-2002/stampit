@@ -43,6 +43,17 @@ class FakeGoogle:
         return self.next
 
 
+class FakeStorage:
+    """Stand-in for StorageService — records uploads, returns a fake URL."""
+
+    def __init__(self) -> None:
+        self.uploads: list[tuple[str, str, int]] = []
+
+    async def store_image(self, bucket: str, path: str, raw: bytes, **opts) -> str:
+        self.uploads.append((bucket, path, len(raw)))
+        return f"https://cdn.test/{bucket}/{path}"
+
+
 @pytest_asyncio.fixture
 async def engine():
     settings = get_settings()
@@ -73,9 +84,12 @@ async def app(engine):
                 await session.rollback()
                 raise
 
+    storage = FakeStorage()
     application.dependency_overrides[deps.get_session] = _session_override
     application.dependency_overrides[deps.get_google_oauth] = lambda: fake
+    application.dependency_overrides[deps.get_storage] = lambda: storage
     application.state.fake_google = fake
+    application.state.fake_storage = storage
     yield application
 
 

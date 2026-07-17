@@ -16,14 +16,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from stampit.entities import User, UserRole, UserStatus
 from stampit.features.admin.service import AdminService
 from stampit.features.auth.service import AuthService
+from stampit.features.users.service import UsersService
 from stampit.features.waitlist.service import WaitlistService
 from stampit.services.config import Settings, get_settings
 from stampit.services.database import get_sessionmaker
 from stampit.services.email import EmailSender, build_email_sender
 from stampit.services.errors import ForbiddenError, UnauthorizedError
 from stampit.services.google_oauth import GoogleOAuthService
-from stampit.services.repositories import UserRepository
+from stampit.services.repositories import (
+    FriendshipRepository,
+    StampRepository,
+    UserRepository,
+)
 from stampit.services.security import decode_access_token
+from stampit.services.storage import StorageService
 
 # ── settings ────────────────────────────────────────────────────────────
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -49,7 +55,17 @@ def get_user_repo(session: SessionDep) -> UserRepository:
     return UserRepository(session)
 
 
+def get_friendship_repo(session: SessionDep) -> FriendshipRepository:
+    return FriendshipRepository(session)
+
+
+def get_stamp_repo(session: SessionDep) -> StampRepository:
+    return StampRepository(session)
+
+
 UserRepoDep = Annotated[UserRepository, Depends(get_user_repo)]
+FriendshipRepoDep = Annotated[FriendshipRepository, Depends(get_friendship_repo)]
+StampRepoDep = Annotated[StampRepository, Depends(get_stamp_repo)]
 
 
 # ── infrastructure services ──────────────────────────────────────────────
@@ -59,6 +75,13 @@ def get_google_oauth(settings: SettingsDep) -> GoogleOAuthService:
 
 def get_email_sender(settings: SettingsDep) -> EmailSender:
     return build_email_sender(settings)
+
+
+def get_storage(settings: SettingsDep) -> StorageService:
+    return StorageService(settings)
+
+
+StorageDep = Annotated[StorageService, Depends(get_storage)]
 
 
 # ── feature services ─────────────────────────────────────────────────────
@@ -82,9 +105,20 @@ def get_admin_service(
     return AdminService(users, email_sender, settings)
 
 
+def get_users_service(
+    users: UserRepoDep,
+    friendships: FriendshipRepoDep,
+    stamps: StampRepoDep,
+    storage: StorageDep,
+    settings: SettingsDep,
+) -> UsersService:
+    return UsersService(users, friendships, stamps, storage, settings)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 WaitlistServiceDep = Annotated[WaitlistService, Depends(get_waitlist_service)]
 AdminServiceDep = Annotated[AdminService, Depends(get_admin_service)]
+UsersServiceDep = Annotated[UsersService, Depends(get_users_service)]
 
 
 # ── authenticated user + gates ───────────────────────────────────────────
@@ -112,6 +146,13 @@ async def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def require_onboarded_user(user: CurrentUser) -> User:
+    """Approved (may set up profile) or already active."""
+    if user.status not in (UserStatus.approved, UserStatus.active):
+        raise ForbiddenError("You need to be approved to set up a profile")
+    return user
+
+
 def require_active_user(user: CurrentUser) -> User:
     if user.status is not UserStatus.active:
         raise ForbiddenError("Finish setting up your profile first")
@@ -124,5 +165,6 @@ def require_admin(user: CurrentUser) -> User:
     return user
 
 
+OnboardedUser = Annotated[User, Depends(require_onboarded_user)]
 ActiveUser = Annotated[User, Depends(require_active_user)]
 AdminUser = Annotated[User, Depends(require_admin)]
