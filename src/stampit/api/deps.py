@@ -17,6 +17,7 @@ from stampit.entities import User, UserRole, UserStatus
 from stampit.features.admin.service import AdminService
 from stampit.features.auth.service import AuthService
 from stampit.features.collections.service import CollectionsService
+from stampit.features.feed.service import FeedService
 from stampit.features.friendships.service import FriendshipsService
 from stampit.features.stamps.service import StampsService
 from stampit.features.users.service import UsersService
@@ -28,6 +29,7 @@ from stampit.services.errors import ForbiddenError, UnauthorizedError
 from stampit.services.google_oauth import GoogleOAuthService
 from stampit.services.repositories import (
     CollectionRepository,
+    FeedRepository,
     FriendshipRepository,
     StampRepository,
     UserRepository,
@@ -71,10 +73,15 @@ def get_collection_repo(session: SessionDep) -> CollectionRepository:
     return CollectionRepository(session)
 
 
+def get_feed_repo(session: SessionDep) -> FeedRepository:
+    return FeedRepository(session)
+
+
 UserRepoDep = Annotated[UserRepository, Depends(get_user_repo)]
 FriendshipRepoDep = Annotated[FriendshipRepository, Depends(get_friendship_repo)]
 StampRepoDep = Annotated[StampRepository, Depends(get_stamp_repo)]
 CollectionRepoDep = Annotated[CollectionRepository, Depends(get_collection_repo)]
+FeedRepoDep = Annotated[FeedRepository, Depends(get_feed_repo)]
 
 
 # ── infrastructure services ──────────────────────────────────────────────
@@ -149,6 +156,15 @@ def get_collections_service(
     return CollectionsService(collections, stamps, friendships, users)
 
 
+def get_feed_service(
+    feed: FeedRepoDep,
+    friendships: FriendshipRepoDep,
+    stamps: StampRepoDep,
+    users: UserRepoDep,
+) -> FeedService:
+    return FeedService(feed, friendships, stamps, users)
+
+
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 WaitlistServiceDep = Annotated[WaitlistService, Depends(get_waitlist_service)]
 AdminServiceDep = Annotated[AdminService, Depends(get_admin_service)]
@@ -160,6 +176,7 @@ StampsServiceDep = Annotated[StampsService, Depends(get_stamps_service)]
 CollectionsServiceDep = Annotated[
     CollectionsService, Depends(get_collections_service)
 ]
+FeedServiceDep = Annotated[FeedService, Depends(get_feed_service)]
 
 
 # ── authenticated user + gates ───────────────────────────────────────────

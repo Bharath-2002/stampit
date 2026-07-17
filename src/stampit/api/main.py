@@ -8,6 +8,7 @@ from stampit.api.routers import (
     admin,
     auth,
     collections,
+    feed,
     friendships,
     stamps,
     users,
@@ -37,6 +38,7 @@ def create_app() -> FastAPI:
     app.include_router(friendships.router)
     app.include_router(stamps.router)
     app.include_router(collections.router)
+    app.include_router(feed.router)
 
     @app.get("/health", tags=["meta"])
     async def health() -> dict[str, str]:
