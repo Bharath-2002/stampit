@@ -17,7 +17,11 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Feed the app's database URL into Alembic (from .env / environment).
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Escape % so ConfigParser doesn't treat it as interpolation syntax
+# (URL-encoded passwords, e.g. %40 for '@', would otherwise break).
+config.set_main_option(
+    "sqlalchemy.url", get_settings().database_url.replace("%", "%%")
+)
 
 target_metadata = Base.metadata
 
